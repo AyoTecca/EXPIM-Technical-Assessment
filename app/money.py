@@ -5,6 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 MAX_UNIT_PRICE = 100_000_000 * 100  # kopecks
 MAX_EXPENSE = 1_000_000_000 * 100  # kopecks
+MAX_LEDGER_KOPECKS = 9_007_199_254_740_991  # JavaScript Number.MAX_SAFE_INTEGER
 
 _AMOUNT = re.compile(r"-?\d{1,12}([.,]\d{1,12})?", re.ASCII)
 

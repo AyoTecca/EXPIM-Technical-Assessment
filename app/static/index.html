@@ -31,7 +31,7 @@
   <main>
     <p id="status" role="status" aria-live="polite">Загрузка…</p>
 
-    <section id="overview" class="tab">
+    <section id="overview" class="tab" data-report-content>
       <div id="cards" class="cards"></div>
       <div class="grid">
         <article><h2>Прибыль по товарам</h2><div id="chart-products"></div></article>
@@ -40,7 +40,7 @@
       </div>
     </section>
 
-    <section id="analytics" class="tab" hidden>
+    <section id="analytics" class="tab" data-report-content hidden>
       <article><h2>Показатели по товарам</h2><div id="t-products" class="scroll"></div></article>
       <article><h2>Показатели по маркетплейсам</h2><div id="t-markets" class="scroll"></div></article>
       <article><h2>Структура расходов</h2><div id="t-expenses" class="scroll"></div></article>
@@ -76,11 +76,11 @@
           </form>
         </article>
       </div>
-      <article><h2>Поступления за период</h2><div id="t-purchases" class="scroll"></div></article>
-      <article><h2>Продажи за период</h2><div id="t-sales" class="scroll"></div></article>
+      <article data-report-content><h2>Поступления за период</h2><div id="t-purchases" class="scroll"></div></article>
+      <article data-report-content><h2>Продажи за период</h2><div id="t-sales" class="scroll"></div></article>
     </section>
 
-    <section id="details" class="tab" hidden>
+    <section id="details" class="tab" data-report-content hidden>
       <div id="sale-details"></div>
     </section>
   </main>

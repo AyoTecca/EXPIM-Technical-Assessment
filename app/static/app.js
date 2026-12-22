@@ -6,9 +6,9 @@ let requestNumber = 0;
 
 // The API returns integer kopecks; split with integer arithmetic for display.
 function money(kopecks) {
-  const abs = Math.abs(kopecks);
-  const rubles = Math.trunc(abs / 100).toLocaleString("ru-RU");
-  const rest = abs % 100;
+  const abs = BigInt(Math.abs(kopecks));
+  const rubles = (abs / 100n).toLocaleString("ru-RU");
+  const rest = abs % 100n;
   return `${kopecks < 0 ? "−" : ""}${rubles}${rest ? "," + String(rest).padStart(2, "0") : ""} ₽`;
 }
 const percent = (value) => (value === null ? "н/д" : value.replace(".", ",") + " %");
@@ -47,7 +47,7 @@ function bars(items) {
 function render(data) {
   const s = data.summary;
   const card = (title, value, cls = "") =>
-    el("div", { class: "card " + cls }, el("span", {}, title), el("strong", {}, value));
+    el("div", { class: "card " + cls + (value.length > 18 ? " wide" : "") }, el("span", {}, title), el("strong", {}, value));
   fill("#cards",
     card("Выручка", money(s.revenue), "main"),
     card("Прибыль", money(s.profit), "main " + tone(s.profit)),
@@ -134,18 +134,18 @@ async function load() {
   status.className = "";
   status.textContent = "Загрузка…";
   const params = new URLSearchParams(new FormData($("#period")));
+  const reportContent = document.querySelectorAll("[data-report-content]");
+  reportContent.forEach((node) => node.classList.add("report-unavailable"));
   try {
     const data = await request(`/api/report?${params}`);
     if (current !== requestNumber) return; // a newer request superseded this one
     render(data);
     status.textContent = "";
-    document.querySelectorAll(".tab").forEach((t) => (t.style.visibility = ""));
+    reportContent.forEach((node) => node.classList.remove("report-unavailable"));
   } catch (error) {
     if (current !== requestNumber) return;
     status.className = "error";
     status.textContent = error.message;
-    // Do not leave figures of another period on screen.
-    document.querySelectorAll("#overview, #analytics, #details").forEach((t) => (t.style.visibility = "hidden"));
   }
 }
 

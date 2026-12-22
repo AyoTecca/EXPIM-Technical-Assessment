@@ -26,7 +26,9 @@ article { background: var(--card); border: 1px solid var(--line); border-radius:
 .card span { display: block; color: var(--muted); font-size: 13px; }
 .card strong { font-size: 24px; font-variant-numeric: tabular-nums; }
 .card.main { border-top: 4px solid var(--accent); }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+@media (min-width: 600px) { .card.wide { grid-column: span 2; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.report-unavailable { display: none; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }

@@ -114,6 +114,90 @@ def test_new_operations_recalculate_report(client):
     assert summary["inventory_value"] == rub(2800 + 2200 - 2100)
 
 
+SAFE_KOPECKS = 9_007_199_254_740_991
+SEED_LEDGER_KOPECKS = rub(6800 + 6900 + 1290)
+MAX_PRICE_KOPECKS = rub(100_000_000)
+MAX_OPERATION_KOPECKS = 100_000 * MAX_PRICE_KOPECKS
+
+
+def post_procurement(client, kopecks):
+    full_lots, remainder = divmod(kopecks, MAX_OPERATION_KOPECKS)
+    units, last_unit = divmod(remainder, MAX_PRICE_KOPECKS)
+    lots = [(100_000, "100000000")] * full_lots
+    if units:
+        lots.append((units, "100000000"))
+    if last_unit:
+        whole, cents = divmod(last_unit, 100)
+        lots.append((1, f"{whole}.{cents:02d}"))
+    for quantity, unit_price in lots:
+        response = client.post("/api/purchases", json=purchase(quantity=quantity, unit_price=unit_price))
+        assert response.status_code == 201, response.text
+
+
+def test_procurement_can_reach_safe_limit_but_cannot_exceed_it(client, db_path):
+    added = SAFE_KOPECKS - SEED_LEDGER_KOPECKS
+    post_procurement(client, added)
+    at_limit = report(client)
+    assert at_limit["summary"]["procurement"] == rub(6800) + added
+    assert at_limit["summary"]["inventory_value"] == rub(2800) + added
+    historical = report(client, "2026-12-10", "2026-12-10")["summary"]
+    assert historical["procurement"] == added and historical["inventory_value"] == rub(2800) + added
+
+    rejected = client.post("/api/purchases", json=purchase(quantity=1, unit_price="0.01"))
+    assert rejected.status_code == 422
+    assert "лимит отчётности" in rejected.json()["detail"]
+    with sqlite3.connect(db_path) as db:
+        assert db.execute("SELECT COUNT(*) FROM purchase_batches").fetchone()[0] == len(at_limit["purchases"])
+    assert report(client) == at_limit
+
+
+def test_sale_checks_combined_limit_and_rolls_back_expenses(client, db_path):
+    added = SAFE_KOPECKS - SEED_LEDGER_KOPECKS - MAX_OPERATION_KOPECKS - 1
+    post_procurement(client, added)
+    before = report(client)
+    sale_body = sale(quantity=100_000, unit_price="100000000", commission="0.02")
+    rejected = client.post("/api/sales", json=sale_body)
+    assert rejected.status_code == 422
+    assert "лимит отчётности" in rejected.json()["detail"]
+    with sqlite3.connect(db_path) as db:
+        assert db.execute("SELECT COUNT(*) FROM sales").fetchone()[0] == 3
+        assert db.execute("SELECT COUNT(*) FROM sale_expenses").fetchone()[0] == 9
+    assert report(client) == before
+
+    sale_body["commission"] = "0.01"
+    accepted = client.post("/api/sales", json=sale_body)
+    assert accepted.status_code == 201, accepted.text
+    result = report(client)
+    summary = result["summary"]
+    sale_cogs = rub(1000) + 99_999 * MAX_PRICE_KOPECKS
+    cogs = rub(4000) + sale_cogs
+    expenses = rub(1290) + 1
+    assert summary["procurement"] + summary["revenue"] + summary["expenses"] == SAFE_KOPECKS
+    assert summary["cogs"] == cogs
+    assert summary["total_costs"] == cogs + expenses
+    assert summary["profit"] == rub(6900) + MAX_OPERATION_KOPECKS - cogs - expenses
+    assert summary["inventory_value"] == rub(6800) + added - cogs
+    last = result["sales"][-1]
+    assert last["cogs"] == sum(line["cost"] for line in last["allocations"]) == sale_cogs
+    for grouping in ("products", "marketplaces"):
+        for field in ("revenue", "cogs", "expenses", "total_costs", "profit"):
+            assert sum(row[field] for row in result[grouping]) == summary[field]
+
+
+# 9 224 maximum-size rows exceed the range of a SQLite integer SUM.
+@pytest.mark.parametrize("lots", [10, 9_224])
+def test_over_limit_legacy_database_returns_a_validation_error(client, db_path, lots):
+    with sqlite3.connect(db_path) as db:
+        db.executemany(
+            "INSERT INTO purchase_batches (purchase_date, product_id, quantity, unit_cost_kopecks)"
+            " VALUES (?, ?, ?, ?)",
+            [("2026-12-10", 1, 100_000, MAX_PRICE_KOPECKS)] * lots,
+        )
+    response = client.get("/api/report")
+    assert response.status_code == 422
+    assert "лимит отчётности" in response.json()["detail"]
+
+
 def test_same_day_purchase_is_processed_before_sale(client):
     assert client.post("/api/sales", json=sale(date="2026-12-10", quantity=3)).status_code == 422
     assert client.post("/api/purchases", json=purchase()).status_code == 201

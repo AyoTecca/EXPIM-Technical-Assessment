@@ -134,6 +134,7 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
         if start > end:
             return _error("Начало периода не может быть позже его окончания")
         with database.transaction(path) as db:
+            operations.ensure_report_range(db)
             return build_report(db, start, end)
 
     @app.post("/api/purchases", status_code=201)
