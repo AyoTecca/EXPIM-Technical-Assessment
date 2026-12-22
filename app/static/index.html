@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXPIM — управленческая аналитика</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>EXPIM</h1>
+      <p>Управленческая аналитика продаж на Ozon и Wildberries</p>
+    </div>
+    <form id="period" class="period">
+      <label>Начало периода <input type="date" name="start" required></label>
+      <label>Конец периода <input type="date" name="end" required></label>
+      <button type="submit">Показать</button>
+      <button type="button" id="reset" class="secondary">Весь период</button>
+    </form>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="overview" class="active">Обзор</button>
+    <button data-tab="analytics">Аналитика</button>
+    <button data-tab="operations">Операции</button>
+    <button data-tab="details">Детализация расчётов</button>
+  </nav>
+
+  <main>
+    <p id="status" role="status" aria-live="polite">Загрузка…</p>
+
+    <section id="overview" class="tab">
+      <div id="cards" class="cards"></div>
+      <div class="grid">
+        <article><h2>Прибыль по товарам</h2><div id="chart-products"></div></article>
+        <article><h2>Прибыль по маркетплейсам</h2><div id="chart-markets"></div></article>
+        <article><h2>Куда уходит выручка</h2><div id="chart-costs"></div></article>
+      </div>
+    </section>
+
+    <section id="analytics" class="tab" hidden>
+      <article><h2>Показатели по товарам</h2><div id="t-products" class="scroll"></div></article>
+      <article><h2>Показатели по маркетплейсам</h2><div id="t-markets" class="scroll"></div></article>
+      <article><h2>Структура расходов</h2><div id="t-expenses" class="scroll"></div></article>
+      <article><h2>Остатки товаров на конец периода</h2><div id="t-stock" class="scroll"></div></article>
+    </section>
+
+    <section id="operations" class="tab" hidden>
+      <div class="grid two">
+        <article>
+          <h2>Добавить поступление</h2>
+          <form id="purchase-form" class="op" data-url="/api/purchases">
+            <label>Дата <input type="date" name="date" required></label>
+            <label>Товар <select name="product_id" required></select></label>
+            <label>Количество, шт. <input type="number" name="quantity" min="1" step="1" required></label>
+            <label>Цена закупки за единицу, ₽ <input name="unit_price" inputmode="decimal" required></label>
+            <button type="submit">Сохранить поступление</button>
+            <p class="message" role="alert"></p>
+          </form>
+        </article>
+        <article>
+          <h2>Добавить продажу</h2>
+          <form id="sale-form" class="op" data-url="/api/sales">
+            <label>Дата <input type="date" name="date" required></label>
+            <label>Маркетплейс <select name="marketplace_id" required></select></label>
+            <label>Товар <select name="product_id" required></select></label>
+            <label>Количество, шт. <input type="number" name="quantity" min="1" step="1" required></label>
+            <label>Цена продажи за единицу, ₽ <input name="unit_price" inputmode="decimal" required></label>
+            <label>Комиссия, всего ₽ <input name="commission" inputmode="decimal" value="0" required></label>
+            <label>Логистика, всего ₽ <input name="logistics" inputmode="decimal" value="0" required></label>
+            <label>Реклама, всего ₽ <input name="advertising" inputmode="decimal" value="0" required></label>
+            <button type="submit">Сохранить продажу</button>
+            <p class="message" role="alert"></p>
+          </form>
+        </article>
+      </div>
+      <article><h2>Поступления за период</h2><div id="t-purchases" class="scroll"></div></article>
+      <article><h2>Продажи за период</h2><div id="t-sales" class="scroll"></div></article>
+    </section>
+
+    <section id="details" class="tab" hidden>
+      <div id="sale-details"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
