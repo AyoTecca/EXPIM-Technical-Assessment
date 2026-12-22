@@ -4,6 +4,14 @@
 
 Это прототип для технического задания, не готовое промышленное решение.
 
+## Что смотреть
+
+- [Архитектура и схема базы данных](docs/ARCHITECTURE.md)
+- [Стратегия эксплуатации: интеграции, отчёт за 40 секунд, CI/CD и откат, улучшения](docs/PRODUCTION_STRATEGY.md)
+- [Как использовался ИИ](docs/AI_WORKFLOW.md)
+- [SQL-запрос отчёта](sql/reporting.sql)
+- [Автоматические тесты](tests/test_expim.py)
+
 ## Технологии
 
 Python 3.11, FastAPI, SQLite (`sqlite3`), HTML/CSS/JavaScript без сборки, pytest.
@@ -76,7 +84,7 @@ py -3.11 -m venv .venv   # если .venv ещё нет
 app/        main.py (API), operations.py, reporting.py, fifo.py, money.py, database.py, static/
 sql/        reporting.sql — запрос, выполняемый при построении отчёта
 tests/      автоматические тесты
-docs/       ARCHITECTURE.md
+docs/       ARCHITECTURE.md, PRODUCTION_STRATEGY.md, AI_WORKFLOW.md
 ```
 
 ## Известные ограничения

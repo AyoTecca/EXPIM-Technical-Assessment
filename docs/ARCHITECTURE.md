@@ -10,6 +10,7 @@ flowchart LR
     UI -->|REST, JSON| API["main.py: маршруты и валидация"]
     API --> OPS["operations.py: запись операций"]
     API --> REP["reporting.py: отчёт за период"]
+    API -->|справочники и транзакция отчёта| DAO
     OPS --> FIFO["fifo.py: чистая бизнес-логика"]
     REP --> FIFO
     OPS --> DAO["database.py: схема и транзакции"]
